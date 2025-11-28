@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Course Feedback Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 20px auto;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 6px;
+      margin-top: 4px;
+      box-sizing: border-box;
+    }
+    .error {
+      color: red;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .success {
+      margin-top: 15px;
+      padding: 10px;
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+      display: none; /* hidden by default */
+    }
+    button {
+      margin-top: 15px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>Course Feedback Form</h2>
+
+  <form id="feedbackForm" enctype="multipart/form-data">
+    <!-- Name -->
+    <label for="name">Name *</label>
+    <input type="text" id="name" />
+    <div id="nameError" class="error"></div>
+
+    <!-- Course -->
+    <label for="course">Course *</label>
+    <select id="course">
+      <option value="">-- Select a course --</option>
+      <option value="Python Basics">Python Basics</option>
+      <option value="Data Science">Data Science</option>
+      <option value="Web Development">Web Development</option>
+    </select>
+    <div id="courseError" class="error"></div>
+
+    <!-- Rating -->
+    <label for="rating">Rating (1–5) *</label>
+    <input type="number" id="rating" min="1" max="5" />
+    <div id="ratingError" class="error"></div>
+
+    <!-- Comments -->
+    <label for="comments">Comments</label>
+    <textarea id="comments" rows="4"></textarea>
+
+    <!-- File Upload -->
+    <label for="fileUpload">Upload File (optional)</label>
+    <input type="file" id="fileUpload" />
+
+    <button type="submit">Submit Feedback</button>
+  </form>
+
+  <div id="successMessage" class="success">
+    ✅ Feedback submitted successfully!
+  </div>
+
+  <script>
+    const form = document.getElementById("feedbackForm");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault(); // stop form from submitting normally
+
+      // Clear previous error messages
+      document.getElementById("nameError").textContent = "";
+      document.getElementById("courseError").textContent = "";
+      document.getElementById("ratingError").textContent = "";
+      document.getElementById("successMessage").style.display = "none";
+
+      // Get form values
+      const name = document.getElementById("name").value.trim();
+      const course = document.getElementById("course").value;
+      const rating = document.getElementById("rating").value.trim();
+      const comments = document.getElementById("comments").value.trim();
+      const fileInput = document.getElementById("fileUpload");
+      const file = fileInput.files[0]; // may be undefined if no file chosen
+
+      let isValid = true;
+
+      // Validate Name
+      if (name === "") {
+        document.getElementById("nameError").textContent = "Name is required.";
+        isValid = false;
+      }
+
+      // Validate Course
+      if (course === "") {
+        document.getElementById("courseError").textContent = "Please select a course.";
+        isValid = false;
+      }
+
+      // Validate Rating
+      const ratingNumber = Number(rating);
+      if (rating === "" || isNaN(ratingNumber) || ratingNumber < 1 || ratingNumber > 5) {
+        document.getElementById("ratingError").textContent =
+          "Rating must be a number between 1 and 5.";
+        isValid = false;
+      }
+
+      if (!isValid) {
+        return; // stop if validation fails
+      }
+
+      // If valid: show success message
+      const successDiv = document.getElementById("successMessage");
+      successDiv.style.display = "block";
+
+      // Log form data in the console
+      const formData = {
+        name: name,
+        course: course,
+        rating: ratingNumber,
+        comments: comments,
+        fileName: file ? file.name : null,
+        fileSize: file ? file.size + " bytes" : null,
+        fileType: file ? file.type : null,
+      };
+
+      console.log("Feedback submitted:", formData);
+
+      // Optional: reset the form after submission
+      form.reset();
+    });
+  </script>
+</body>
+</html>
